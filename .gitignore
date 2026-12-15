@@ -1,0 +1,9 @@
+.venv/
+.uv-*/
+__pycache__/
+.ipynb_checkpoints/
+outputs/
+*.xlsx
+inputs/*.csv
+ABA购买份额分析.html
+校验记录.json

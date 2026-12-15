@@ -1,0 +1,26 @@
+{
+  "source": "inputs/SHC5V4 广告数据分析.xlsx",
+  "summary_sheet": "C5V4 (SP全广告组)",
+  "placement_sheet": "广告位",
+  "purchase_sheet": "已购买商品",
+  "week_anchor": "2026-10-01",
+  "spu_asins": [
+    "B0GWHG4WX7",
+    "B0GWHGDG86",
+    "B0GWHX7275",
+    "B0GWHGTBDY",
+    "B0GWHPY6PF",
+    "B0GWHF4SHD",
+    "B0GWHS14SC"
+  ],
+  "main_product_asins": [],
+  "currency": "USD",
+  "country": "美国",
+  "portfolio_names": [
+    "Air 搜索权重",
+    "Air 销量权重"
+  ],
+  "purchase_coverage_start": null,
+  "purchase_coverage_end": null,
+  "erp_override_csv": "inputs/ERP补充.csv"
+}
