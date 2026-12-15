@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多型号 SP 广告分析 · 交互报告</title>
+<style>
+:root{color-scheme:light;--ink:#233b50;--muted:#647586;--line:#dce4eb}*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:var(--ink);font:14px/1.65 'Microsoft YaHei',Arial,sans-serif}main{max-width:1440px;margin:auto;padding:30px}h1{font-size:28px;margin:0}h2{font-size:18px;margin:0 0 14px}p{margin:8px 0}.muted{color:var(--muted)}section,.card{background:white;border:1px solid var(--line);border-radius:10px;padding:20px;margin:18px 0}.controls{display:flex;gap:18px;align-items:end;flex-wrap:wrap}label{cursor:pointer}input[type=date],button{font:inherit;border:1px solid #b7c8d5;border-radius:6px;padding:8px 12px;background:white;color:var(--ink)}button{cursor:pointer}button:hover{background:#eaf1f7}fieldset{border:0;margin:12px 0 0;padding:0}legend{font-weight:600;margin-bottom:8px}.models{display:flex;gap:10px;flex-wrap:wrap}.model{padding:6px 12px;background:#edf3f7;border-radius:6px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{margin:0;padding:18px}.card strong{display:block;font-size:26px;margin:4px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid section{min-width:0;margin:0}.plot{height:360px}.wide{height:390px}.notice{background:#fff7df;border-left:4px solid #cba14a;padding:12px 16px;margin:16px 0;white-space:pre-line}.table{overflow:auto;max-height:450px}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,td{padding:9px 12px;text-align:right;border-bottom:1px solid #e7edf2}th{position:sticky;top:0;background:#edf3f7}th:first-child,td:first-child{text-align:left}summary{cursor:pointer;font-weight:600}.error{color:#a22}#empty{padding:36px;text-align:center;background:white;border-radius:10px}footer{margin:25px 0;color:var(--muted)}@media(max-width:850px){main{padding:14px}.cards{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}h1{font-size:23px}}@media print{button{display:none}.table{max-height:none}.grid{display:block}}
+#dailyTable .table{max-height:620px}#dailyTable th:first-child,#dailyTable td:first-child{position:sticky;left:0;min-width:112px;background:#f8fafc;z-index:1}#dailyTable thead th{z-index:2}#dailyTable thead th:first-child{z-index:3;background:#edf3f7}.model-daily{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}.model-daily h3{margin:0 0 8px;font-size:18px}
+.daily-note{width:300px;min-height:76px;resize:vertical;font:14px/1.5 'Microsoft YaHei',Arial;padding:8px;border:1px solid #b7c8d5;border-radius:5px;white-space:pre-wrap}.note-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}.note-cell{text-align:left}
+</style><script>/*PLOTLY_BUNDLE*/</script><script>/*REPORT_ENGINE*/</script><script>/*NOTES_ENGINE*/</script></head>
+<body><main>
+<h1>多型号 SP 广告分析</h1><p class="muted" id="meta"></p>
+<section aria-label="报告筛选"><div class="controls">
+<label>开始日期<br><input id="start" type="date"></label><label>结束日期<br><input id="end" type="date"></label>
+<button id="reset">重置筛选</button><button id="all">全选型号</button><button id="none">清空型号</button>
+</div><fieldset><legend>广告来源型号 · 可多选</legend><div id="models" class="models"></div></fieldset>
+<p class="muted">筛选立即生效；日期包含起止当天。购买去向随广告来源型号筛选。</p></section>
+<div id="status" class="notice" role="status" aria-live="polite"></div><div id="empty" hidden></div>
+<div id="results">
+<div id="cards" class="cards"></div>
+<section><h2>型号对比</h2><div id="overview" class="table"></div></section>
+<section><h2>型号每日经营明细</h2>
+<p class="muted">每个型号独立一个板块，每天一行，共 21 项指标；跟随顶部日期和型号筛选。各表可独立横向滚动，日期和表头固定。</p>
+<p class="muted">ERP 总量当前采用销量件数（原 ERP总订单列）。“日自然订单”仍按 ERP 总量 − SPU 订单计算；件数与广告订单单位不同，结果仅是沿用业务公式的差额估算，不是严格的自然订单数，负数保留。日占比＝当日估算÷当日 ERP。周占比＝同型号、同七天周期内选中日期的估算合计÷ERP 合计，不是日占比平均值；不完整周期及缺失提示见各型号表格上方。缺失或零分母显示“—”。广告转化率＝当天该型号已选广告组合的广告总订单数÷点击量合计；分子包含全部广告归因订单，不扣除 SKU 或型号跳转订单。SPU留存转化率仍使用 SPU 订单÷点击量。</p>
+<p class="muted">免费订单占比＝1−SPU订单÷ERP总量；免费订单数量＝ERP总量−SPU订单。按当前业务命名展示，实际为销量件数与广告订单的差额估算，不代表已确认的免费或自然订单；负数保留。两列分别与现有日自然订单占比、日自然订单数值一致。</p>
+<div class="note-tools"><button id="exportNotes">导出全部备注</button><label>导入备注 <input id="importNotes" type="file" accept=".json,application/json"></label><label><input id="overwriteNotes" type="checkbox">允许导入覆盖已有备注</label></div>
+<p class="muted">每行末尾可记录当天调整动作，按型号＋日期保存到当前浏览器。备注不会写回 Excel 或 HTML 文件。新报告、换浏览器或分享给他人时，请先导出备注，再在目标报告导入；不要仅依赖浏览器缓存。导出包含全部日期和型号的备注，不受筛选影响。</p>
+<p id="noteStatus" role="status" aria-live="polite" class="muted"></p>
+<div id="dailyTable"></div></section>
+<section><h2>型号跳转比例</h2>
+<label>比例分母：<select id="transitionBasis" style="font:inherit;padding:8px;border:1px solid #b7c8d5;border-radius:6px"><option value="ads">来源型号的广告总订单</option><option value="jumps">来源型号的全部跨 SKU 跳转订单</option></select></label>
+<p id="transitionNote" class="muted"></p>
+<p class="muted">行＝广告来源型号，列＝实际购买型号。对角线为同型号其他变体跳转，不含原 SKU 留存。型号筛选只控制来源，所有购买去向均保留；未知 ASIN 单列，可能导致同型号或跨型号比例低估。数据为 7 天归因报表订单计数之比，不代表去重用户的转移概率。</p>
+<div id="transitionPlot" class="wide"></div><div id="transitionMatrix" class="table"></div>
+<h2 style="margin-top:24px">同型号与跨型号汇总</h2><div id="transitionSummary" class="table"></div>
+</section>
+<div class="grid"><section><h2>花费与销售额趋势 · USD</h2><div id="trend" class="plot"></div></section><section><h2>点击与转化效率</h2><div id="rates" class="plot"></div></section>
+<section><h2>订单留存与去向</h2><div id="orders" class="plot"></div></section><section><h2>广告位表现 · USD</h2><div id="placements" class="plot"></div></section></div>
+<section><h2>其他 SKU 购买去向 · Top 15</h2><p class="muted">仅包含其他 SKU 归因订单，不含同 SKU 留存，不能加到广告总订单上。</p><div id="products" class="wide"></div><div id="purchaseTable" class="table"></div></section>
+<section><h2>广告活动明细</h2><div id="campaignTable" class="table"></div></section>
+</div>
+<section><details><summary>计算口径与缺失数据</summary><p>CTR＝点击÷展示；CVR＝广告订单÷点击；CPC＝花费÷点击；ACOS＝花费÷广告销售额；ROAS＝广告销售额÷花费。筛选后重新合计分子、分母，零分母显示“—”。</p><p>同型号订单按已配置 ASIN 计算。未知购买 ASIN 单独列出，可能导致同型号订单低估。购买报表覆盖范围之外的留存指标不补零。ERP 按型号、日期归属；有缺失时合计显示“—”。</p><p>无数据型号不参与合计，型号覆盖期不同会提示。广告位与活动明细为已收到的记录；缺少日期时不能把这些记录合计视为完整期间结果。每日明细保留缺失状态。</p></details></section>
+<footer>离线报告 · 无需启动服务。页面只筛选生成时的数据快照；更新 Excel 后请重新运行 Notebook 或刷新任务生成新报告。</footer>
+</main><script id="report-data" type="application/json">/*REPORT_DATA*/</script>
+<script>
+'use strict';
+const DATA=JSON.parse(document.getElementById('report-data').textContent), $=id=>document.getElementById(id);
+const notesKey='sp-daily-notes-v1-'+(DATA.notes_namespace||'default');
+let savedNotes=new Map(),notesStorageError='',notesLoadFailed=false;
+try{const stored=localStorage.getItem(notesKey);if(stored)savedNotes=new Map(ReportNotes.validate(JSON.parse(stored)).map(r=>[ReportNotes.key(r.model,r.date),r]));}catch(e){notesStorageError='无法读取浏览器备注：'+e.message;notesLoadFailed=true;}
+function persistNotes(){
+  try{if(notesLoadFailed)throw new Error('浏览器原备注未成功读取，暂不覆盖缓存');localStorage.setItem(notesKey,JSON.stringify({version:1,notes:[...savedNotes.values()]}));$('noteStatus').textContent='备注已保存到当前浏览器；请定期导出备份。';}
+  catch(e){$('noteStatus').textContent='当前备注仅保留在本页内存中，请立即导出备份。'+e.message;}
+}
+function dailyTableHTML(rows,cols){
+  if(!rows.length)return '<p class="muted">该范围没有记录。</p>';
+  return '<table><thead><tr>'+cols.map(k=>'<th>'+esc(k==='ERP总订单'?'ERP总量（销量口径）':k)+'</th>').join('')+'<th>备注 / 当日动作</th></tr></thead><tbody>'+rows.map(r=>{
+    const model=r['产品型号'],date=r['日期'],text=savedNotes.get(ReportNotes.key(model,date))?.text||'';
+    return '<tr>'+cols.map(k=>'<td>'+esc(fmt(r[k],k))+'</td>').join('')+'<td class="note-cell"><textarea class="daily-note" maxlength="20000" data-model="'+esc(model)+'" data-date="'+esc(date)+'" aria-label="'+esc(model+' '+date+' 备注')+'" placeholder="例如：下调竞价、调整预算、增加否定词…">'+esc(text)+'</textarea></td></tr>';
+  }).join('')+'</tbody></table>';
+}
+const dates=DATA.daily.map(r=>r['日期']).sort(), minDate=dates[0],maxDate=dates[dates.length-1];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const percent=new Set(['CTR','CVR','ACOS','广告总体转化率','点击率','SPU留存转化率','同型号跳转比例','跨型号跳转比例','未映射比例','免费订单占比','日自然订单占比','周自然订单占比','广告转化率','SKU订单跳转率','sku留存转化率','SPU留存率']);
+const fmt=(v,k)=>v===null||v===undefined||typeof v==='number'&&!Number.isFinite(v)?'—':typeof v==='number'?(percent.has(k)?(v*100).toFixed(2)+'%':v.toLocaleString('zh-CN',{maximumFractionDigits:2})):typeof v==='boolean'?(v?'是':'否'):String(v);
+function tableHTML(rows,cols){return rows.length?'<table><thead><tr>'+cols.map(k=>'<th>'+esc(k==='AIR-ERP总订单'?'ERP总量（销量口径）':k)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(k=>'<td>'+esc(fmt(r[k],k))+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p class="muted">该范围没有记录。</p>';}
+function table(id,rows,cols){$(id).innerHTML=tableHTML(rows,cols);}
+function dailyPanels(rows,models){
+  const cols=ReportFilter.operatingColumns.slice(0,23).filter(k=>k!=='产品型号');
+  return models.map(model=>{
+    const daily=rows.filter(r=>r['产品型号']===model);
+    const notes=[];
+    if(daily.some(r=>r['周统计范围']!=='完整7天'))notes.push('包含非完整七天周期，周占比仅按本次选中且已有的日期计算。');
+    const statuses=[...new Set(daily.map(r=>r['数据状态']).filter(s=>s!=='已提供'))];
+    if(statuses.length)notes.push(statuses.join('；'));
+    return '<article class="model-daily"><h3>'+esc(model)+'</h3><p class="muted">'+(daily.length?daily.length+' 天 · '+esc(daily[0]['日期'])+' 至 '+esc(daily[daily.length-1]['日期']):'所选日期范围无数据；导入该型号报告后重新生成即可显示。')+'</p>'+(notes.length?'<p class="notice">'+esc(notes.join(' '))+'</p>':'')+'<div class="table">'+dailyTableHTML(daily,cols)+'</div></article>';
+  }).join('');
+}
+const layout={font:{family:'Microsoft YaHei, Arial',size:12,color:'#233b50'},paper_bgcolor:'white',plot_bgcolor:'white',margin:{l:65,r:25,t:20,b:70},legend:{orientation:'h',y:-.22},hovermode:'x unified',colorway:['#336b87','#ba7849','#6e8b75','#8a7ca8'],xaxis:{showgrid:false},yaxis:{gridcolor:'#edf1f5'}};
+function plot(id,traces,options={}){return Plotly.react(id,traces,{...layout,...options},{responsive:true,displaylogo:false});}
+function message(text){$('status').textContent=text;}
+function render(){
+  const selected=[...document.querySelectorAll('#models input:checked')].map(x=>x.value);
+  const v=ReportFilter.select(DATA,$('start').value,$('end').value,selected);
+  window.reportView=v;
+  const empty=v.error || (!selected.length?'请至少选择一个产品型号。':!v.daily.length?'所选型号和日期范围没有数据。':'');
+  $('results').hidden=!!empty;$('empty').hidden=!empty;$('empty').textContent=empty;
+  if(empty){message(v.error || '没有可显示的结果；缺失数据不会显示为零。');window.reportReady=Promise.resolve();return;}
+  const notes=[`${$('start').value} 至 ${$('end').value} · ${selected.join('、')} · ${v.daily.length} 条型号/日记录`];
+  if(v.inactive.length)notes.push('本次范围无数据、不参与合计：'+v.inactive.join('、'));
+  for(const c of v.coverage)if(c.start>$('start').value || c.end<$('end').value || c.missing)notes.push(`${c.model} 实际日期 ${c.start} 至 ${c.end}，其中 ${c.missing} 天缺少广告位记录。合计不能代表所选完整期间。`);
+  if(v.daily.some(r=>!r['购买报表覆盖'])) notes.push('部分日期缺少购买报表覆盖，相关留存指标显示“—”。');
+  if(v.daily.some(r=>r['AIR-ERP总订单']==null)) notes.push('部分型号/日期未提供 ERP；ERP 合计显示“—”，广告指标照常计算。');
+  if(v.products.some(r=>r['购买型号']==='未映射ASIN'))notes.push('存在未映射购买 ASIN；请补充映射后重算，同型号订单可能低估。');
+  message(notes.join('\n'));
+  const cards=[['花费','花费 · USD'],['广告总销售额','广告销售额 · USD'],['广告总订单数','广告订单'],['SPU订单','同型号订单'],['CPC','CPC · USD'],['CVR','CVR'],['ACOS','ACOS'],['ROAS','ROAS']];
+  $('cards').innerHTML=cards.map(([k,label])=>'<div class="card"><span>'+label+'</span><strong>'+fmt(v.totals[k],k)+'</strong></div>').join('');
+  table('overview',v.overview,['产品型号','花费','广告总销售额','广告总订单数','SPU订单','CPC','CVR','ACOS','ROAS','AIR-ERP总订单']);
+  const flow=ReportFilter.transitions(DATA,$('start').value,$('end').value,selected,$('transitionBasis').value || 'ads');
+  window.transitionView=flow;
+  $('transitionNote').textContent=flow.basis==='jumps'?'当前：来源→购买型号的跨 SKU 订单 ÷ 来源型号全部跨 SKU 订单。覆盖完整且分母大于零时，每行（含未映射）合计为 100%。':'当前：来源→购买型号的跨 SKU 订单 ÷ 来源型号广告总订单。每行合计为跨 SKU 跳转率，不要求达到 100%；原 SKU 留存不计入跳转。';
+  $('transitionMatrix').innerHTML='<table><thead><tr><th>来源 → 购买型号</th>'+flow.targets.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+flow.rows.map(r=>'<tr><th>'+esc(r.source)+'</th>'+r.cells.map(c=>'<td>'+fmt(c.rate,'同型号跳转比例')+'<br><small>'+fmt(c.count,'订单')+' 单</small></td>').join('')+'</tr>').join('')+'</tbody></table>';
+  table('transitionSummary',flow.rows.map(r=>r.summary),['来源型号','广告总订单','跨SKU跳转订单','同型号跳转订单','同型号跳转比例','跨型号跳转订单','跨型号跳转比例','未映射订单','未映射比例','状态']);
+  const series=(keys,type='scatter')=>keys.map(k=>({name:k,x:v.trend.map(r=>r['日期']),y:v.trend.map(r=>r[k]),type,mode:'lines+markers',connectgaps:false}));
+  const tasks=[plot('trend',series(['花费','广告总销售额'])),plot('rates',series(['CTR','CVR']),{yaxis:{...layout.yaxis,tickformat:'.1%'}}),
+  plot('orders',series(['SKU留存订单','SPU内跨SKU订单','已知跨型号订单','未映射ASIN订单'],'bar'),{barmode:'stack'}),
+  plot('placements',['花费','广告总销售额'].map(k=>({name:k,x:v.placements.map(r=>r['放置']),y:v.placements.map(r=>r[k]),type:'bar'})),{barmode:'group'})];
+  tasks.push(plot('transitionPlot',[{type:'heatmap',x:flow.targets,y:flow.rows.map(r=>r.source),z:flow.rows.map(r=>r.cells.map(c=>c.rate)),customdata:flow.rows.map(r=>r.cells.map(c=>c.count)),colorscale:[[0,'#eff5f8'],[1,'#336b87']],zmin:0,colorbar:{tickformat:'.0%',title:{text:'跳转比例'}},hoverongaps:false,hovertemplate:'来源：%{y}<br>购买：%{x}<br>跳转订单：%{customdata}<br>比例：%{z:.2%}<extra></extra>'}],{hovermode:'closest',xaxis:{title:'购买型号',automargin:true},yaxis:{title:'来源型号',autorange:'reversed',automargin:true},margin:{l:100,r:80,t:20,b:70}}));
+  const top=v.products.slice(0,15).reverse();
+  tasks.push(plot('products',[{type:'bar',orientation:'h',x:top.map(r=>r['SKU跳转订单数']),y:top.map(r=>r['产品型号']+' → '+r['已购买的ASIN']),customdata:top.map(r=>(DATA.asins[r['已购买的ASIN']]?.variant || '未映射ASIN')+' / '+r['购买型号']),hovertemplate:'%{y}<br>%{customdata}<br>其他SKU订单：%{x}<extra></extra>',marker:{color:top.map(r=>r['购买型号']==='未映射ASIN'?'#8895a1':r['购买型号']===r['产品型号']?'#336b87':'#ba7849')}}],{hovermode:'closest',margin:{l:220,r:25,t:20,b:45},yaxis:{automargin:true},xaxis:{title:'其他SKU订单数'}}));
+  table('purchaseTable',v.products.map(r=>({...r,'变体名称':DATA.asins[r['已购买的ASIN']]?.variant || '未映射ASIN'})),['产品型号','购买型号','已购买的ASIN','变体名称','SKU跳转订单数','SKU跳转销售额']);
+  table('campaignTable',v.campaigns,['产品型号','广告组合名称','广告活动名称','展示量','点击量','花费','广告总订单数','广告总销售额','CPC','CVR','ACOS']);
+  window.operatingView=ReportFilter.operating(DATA,$('start').value,$('end').value,selected);
+  $('dailyTable').innerHTML=dailyPanels(window.operatingView,selected);
+  window.reportReady=Promise.all(tasks);
+}
+$('meta').textContent='数据范围：'+minDate+' 至 '+maxDate+' · 货币 USD · 生成：'+DATA.generated;
+for(const model of DATA.models){const label=document.createElement('label');label.className='model';const input=document.createElement('input');input.type='checkbox';input.value=model;input.checked=true;input.addEventListener('change',render);label.append(input,document.createTextNode(' '+model));$('models').append(label);}
+function reset(){ $('start').value=minDate;$('end').value=maxDate;$('transitionBasis').value='ads';document.querySelectorAll('#models input').forEach(x=>x.checked=true);render();}
+ $('transitionBasis').addEventListener('change',render);
+for(const id of ['start','end'])$(id).addEventListener('change',render);
+$('reset').onclick=reset;$('all').onclick=()=>{document.querySelectorAll('#models input').forEach(x=>x.checked=true);render();};$('none').onclick=()=>{document.querySelectorAll('#models input').forEach(x=>x.checked=false);render();};
+$('dailyTable').addEventListener('input',event=>{
+  const t=event.target;if(!t.classList.contains('daily-note'))return;
+  const r={model:t.dataset.model,date:t.dataset.date,text:t.value};
+  savedNotes.set(ReportNotes.key(r.model,r.date),r);persistNotes();
+});
+$('exportNotes').onclick=()=>{
+  const body=JSON.stringify({version:1,exported_at:new Date().toISOString(),notes:[...savedNotes.values()]},null,2);
+  const url=URL.createObjectURL(new Blob([body],{type:'application/json;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='广告日报备注_'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $('noteStatus').textContent='已发起下载全部备注，请确认文件已保存。';
+};
+$('importNotes').addEventListener('change',async event=>{
+  const file=event.target.files[0];if(!file)return;
+  try{if(file.size>10000000)throw new Error('文件超过 10MB');
+    const incoming=ReportNotes.validate(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
+    const result=ReportNotes.merge([...savedNotes.values()],incoming,$('overwriteNotes').checked);
+    savedNotes=new Map(result.notes.map(r=>[ReportNotes.key(r.model,r.date),r]));persistNotes();const storageStatus=$('noteStatus').textContent;
+    render();$('noteStatus').textContent=`已导入/更新 ${result.changed} 条，保留 ${result.conflicts} 条已有冲突备注。`+storageStatus;
+  }catch(e){$('noteStatus').textContent='导入失败，原备注保留：'+e.message;}finally{event.target.value='';}
+});
+$('noteStatus').textContent=notesStorageError||`已载入 ${savedNotes.size} 条浏览器备注。`;
+reset();
+</script></body></html>

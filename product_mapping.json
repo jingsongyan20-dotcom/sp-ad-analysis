@@ -1,0 +1,50 @@
+{
+  "source_note": "用户提供的型号映射；Air 搜索权重为现有报告中的历史名称。",
+  "portfolios": {
+    "SE Lite[10/16 预算砍半]": "Lite",
+    "LF03": "Swift 3",
+    "SE2 搜索权重": "SE 2",
+    "Air Pro 主推 搜索权重": "Air Pro",
+    "Lite销量权重": "Lite",
+    "Air 搜索权重[仅保留少量费用]": "Air",
+    "Air 销量权重": "Air",
+    "Air 搜索权重": "Air"
+  },
+  "asins": {
+    "B0F4KN7PTM": {"model": "Swift 3", "variant": "03单风嘴-黑色"},
+    "B0F4KMQQBM": {"model": "Swift 3", "variant": "03单风嘴-银色"},
+    "B0F4KQ3D34": {"model": "Swift 3", "variant": "03单风嘴-白色"},
+    "B0DXVNC549": {"model": "Swift 3", "variant": "03三风嘴-白色"},
+    "B0DX753FZV": {"model": "Swift 3", "variant": "03三风嘴-黑色"},
+    "B0DXVQGY8D": {"model": "Swift 3", "variant": "03三风嘴-银色"},
+    "B0FCYQ4YPB": {"model": "Swift 3", "variant": "03 礼盒粉"},
+    "B0FCYHT32B": {"model": "Swift 3", "variant": "03 礼盒蓝"},
+    "B0FMYTB273": {"model": "SE 2", "variant": "SE 2白色"},
+    "B0FMYTMKR6": {"model": "SE 2", "variant": "SE 2紫色"},
+    "B0GW3F3B27": {"model": "SE 2", "variant": "SE 2粉色"},
+    "B0FK5H24WY": {"model": "Lite", "variant": "SE Lite双风嘴紫色"},
+    "B0FK5MBDJZ": {"model": "Lite", "variant": "SE Lite双风嘴奶茶色"},
+    "B0GW3JLJWW": {"model": "Lite", "variant": "SE Lite双风嘴粉色"},
+    "B0GWHG4WX7": {"model": "Air", "variant": "Air双风嘴-白色"},
+    "B0GWHGDG86": {"model": "Air", "variant": "Air双风嘴-粉色"},
+    "B0GWHX7275": {"model": "Air", "variant": "Air双风嘴-紫色"},
+    "B0GWHGTBDY": {"model": "Air", "variant": "Air双风嘴-奶茶色"},
+    "B0GWHPY6PF": {"model": "Air", "variant": "Air单风嘴+收纳包-奶茶色"},
+    "B0GWHF4SHD": {"model": "Air", "variant": "Air单风嘴+收纳包-粉色"},
+    "B0GWHS14SC": {"model": "Air", "variant": "Air单风嘴+收纳包-紫色"},
+    "B0H79SCDJ5": {"model": "Air Pro", "variant": "Air pro沙金色"},
+    "B0H6ZYQXYG": {"model": "Air Pro", "variant": "Air pro绿色"},
+    "B0H7993WVK": {"model": "Air Pro", "variant": "Air pro黑色"}
+  },
+  "main_asins": {
+    "Lite": "B0FK5MBDJZ",
+    "Air": "B0GWHGTBDY",
+    "Air Pro": "B0H79SCDJ5",
+    "SE 2": "B0FMYTB273",
+    "Swift 3": "B0F4KMQQBM"
+  },
+  "legacy_summary_model": "Air",
+  "erp_csv": "inputs/型号ERP补充.csv",
+  "erp_generated_csv": "inputs/型号ERP自动汇总.csv",
+  "purchase_coverage_by_model": {}
+}
